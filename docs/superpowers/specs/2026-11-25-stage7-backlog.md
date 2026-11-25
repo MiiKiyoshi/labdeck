@@ -13,11 +13,11 @@ commit is in.
    survives.
 2. [x] The review list shows a server the user's hub (`~/.local/share/web-hub/hub.py`) leaves
    out. Find the hub's rule and follow it.
-3. [ ] Terminal: Hangul. Switching 한/영 fails and jamo arrive split. Own input field: hold
+3. [x] Terminal: Hangul. Switching 한/영 fails and jamo arrive split. Own input field: hold
    while composing, send the whole field on the first `input` without `isComposing` or on
    `compositionend`, then clear. (Technique seen in tmux-mobile; that project has no licence,
    so the code is written here, not copied.)
-4. [ ] Terminal: when the tmux window is split, show the window as tmux lays it out.
+4. [x] Terminal: when the tmux window is split, show the window as tmux lays it out.
 5. [ ] Full-screen mode: hide the app's navigation.
 6. [ ] Server screen disks: only `/`, `/home` and `~/workspace`.
 7. [ ] Papers: browse `~/papers` as folders (like the file screen), with search by name.
