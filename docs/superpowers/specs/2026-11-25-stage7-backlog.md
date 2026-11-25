@@ -20,7 +20,7 @@ commit is in.
 4. [x] Terminal: when the tmux window is split, show the window as tmux lays it out.
 5. [x] Full-screen mode: hide the app's navigation.
 6. [x] Server screen disks: only `/`, `/home` and `~/workspace`.
-7. [ ] Papers: browse `~/papers` as folders (like the file screen), with search by name.
+7. [x] Papers: browse `~/papers` as folders (like the file screen), with search by name.
 8. [ ] Papers: the reader shows only the first page of a PDF.
 9. [ ] Papers: handwriting as smooth as a native notes app (pressure, coalesced and predicted
    pointer events, a low-latency canvas; perfect-freehand, MIT, for the stroke outline).
