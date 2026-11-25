@@ -24,7 +24,7 @@ commit is in.
 8. [x] Papers: the reader shows only the first page of a PDF.
 9. [x] Papers: handwriting as smooth as a native notes app (pressure, coalesced and predicted
    pointer events, a low-latency canvas; perfect-freehand, MIT, for the stroke outline).
-10. [ ] Papers = Sunlight with handwriting. labdeck starts Sunlight itself. A paper Sunlight
+10. [x] Papers = Sunlight with handwriting. labdeck starts Sunlight itself. A paper Sunlight
     already has (same SHA-256) opens in Sunlight with the same strokes drawn over its pages by a
     script the relay adds to Sunlight's page (`#pages .page[data-page][data-kind]`). A new paper
     opens in labdeck's reader at once, with one button to hand it to Sunlight (which starts
