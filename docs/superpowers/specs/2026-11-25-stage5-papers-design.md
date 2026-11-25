@@ -137,7 +137,7 @@ any zoom. `width` is a fraction of the page width.
 directory under the prefix, the source folder is left as it was), copies `sunlight`, `static/`
 and `fonts/` to the prefix (default `~/.local/share/labdeck/tools/sunlight`), downloads the Linux
 `libpdfium.so` of the version in `macos/pdfium/VERSION` when the prefix has none of that version,
-and writes `config.ini` with the port (default 8780) only if there is none. `data/` is never
+and writes `config.ini` with the port (default 8785) only if there is none. `data/` is never
 touched. It prints the command to start it; it starts nothing.
 
 ## Constraints
