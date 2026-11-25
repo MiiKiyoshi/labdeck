@@ -21,8 +21,8 @@ commit is in.
 5. [x] Full-screen mode: hide the app's navigation.
 6. [x] Server screen disks: only `/`, `/home` and `~/workspace`.
 7. [x] Papers: browse `~/papers` as folders (like the file screen), with search by name.
-8. [ ] Papers: the reader shows only the first page of a PDF.
-9. [ ] Papers: handwriting as smooth as a native notes app (pressure, coalesced and predicted
+8. [x] Papers: the reader shows only the first page of a PDF.
+9. [x] Papers: handwriting as smooth as a native notes app (pressure, coalesced and predicted
    pointer events, a low-latency canvas; perfect-freehand, MIT, for the stroke outline).
 10. [ ] Papers = Sunlight with handwriting. labdeck starts Sunlight itself. A paper Sunlight
     already has (same SHA-256) opens in Sunlight with the same strokes drawn over its pages by a
