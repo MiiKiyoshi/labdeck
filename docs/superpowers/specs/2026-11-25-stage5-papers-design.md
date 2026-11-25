@@ -105,7 +105,11 @@ route takes `path` (must start with `/`) in place of `artifact`.
 - `PUT /api/papers/notes?path=` with `{version, rev, pages}`: `rev` must equal the stored one,
   else 409 `stale`; stored with `rev + 1`, written to a temporary file and renamed. Body limit
   16 MiB. Answers `{rev}`.
-- `POST /api/papers/send?path=` → sends the PDF to the reader and answers `{port, open}`.
+- A notes file that is there but cannot be read as version 1 notes (cut short, hand-edited, from
+  a newer version) reads as empty and is renamed to `<name>.notes.json.bad` before the first save,
+  never written over.
+- `POST /api/papers/send?path=` → sends the PDF to the reader and answers `{port, path}`,
+  streaming the file and one paper at a time (409 `busy` otherwise).
   503 `no_reader` when none runs; at most 300 MiB (Sunlight's own limit).
 - Every `path` must be a `.pdf` file inside the papers folder after resolving symlinks.
 
@@ -120,7 +124,9 @@ any zoom. `width` is a fraction of the page width.
 - Tools: 손 (no writing), 펜, 형광펜, 지우개 (removes a whole stroke), 되돌리기. Three colours.
 - A pen pointer writes whenever a writing tool is chosen and never scrolls. A mouse writes too.
   A finger scrolls, unless "손가락으로 쓰기" is on.
-- Saved a second after the last stroke, and when leaving. "저장됨"/"저장 중"/"저장 실패" is shown.
+- A page far from the screen releases its canvas; a canvas is at most 4096 px wide and 12 million
+  pixels. A stroke the system cancels leaves no mark; a second pointer does not replace a stroke.
+- Saved a second after the last stroke, and when leaving (page hidden or closed, kept alive). "저장됨"/"저장 중"/"저장 실패" is shown.
   On 409 the newer notes are loaded and the user is told their last strokes were not saved.
 - "Sunlight로 열기" appears when a reader runs. It asks first, because Sunlight starts translating
   with the user's subscription, then opens the frame at the address the server answered.
