@@ -29,7 +29,7 @@ commit is in.
     script the relay adds to Sunlight's page (`#pages .page[data-page][data-kind]`). A new paper
     opens in labdeck's reader at once, with one button to hand it to Sunlight (which starts
     translating with the subscription, so it is asked once). Notes stay beside the PDF.
-11. [ ] Themes: add a warm theme. A second design, "raw", that looks like the Mac tools the user
+11. [x] Themes: add a warm theme. A second design, "raw", that looks like the Mac tools the user
     works in (iTerm, plain system UI).
 12. [ ] A pass over every screen for stability and polish.
 
