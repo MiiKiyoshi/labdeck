@@ -32,7 +32,7 @@
 | 코어 수, 부하 | `<proc>/stat`의 `cpuN` 줄 수, `<proc>/loadavg` |
 | 메모리 | `<proc>/meminfo`의 `MemTotal`, `MemAvailable` |
 | 디스크 | `statvfs`. 대상은 홈, 그리고 있으면 `/scratch`, `/tmp` (같은 파일 시스템은 한 번만) |
-| GPU | `nvidia-smi --query-gpu=index,uuid,name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits` 와 `--query-compute-apps=gpu_uuid,pid,used_memory`. 5초 안에 안 끝나면 GPU 없이 답한다. `nvidia-smi`가 없으면 GPU 칸이 없다 |
+| GPU | `nvidia-smi --query-gpu=index,uuid,name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits` 와 `--query-compute-apps=gpu_uuid,pid,used_memory`. 두 질의를 합쳐 5초 안에 안 끝나면 GPU 없이 답하고, 그 뒤 60초 동안은 다시 묻지 않는다. `nvidia-smi`가 없으면 GPU 칸이 없다 |
 | 프로세스 | `<proc>/<pid>/stat`(부모, 그룹, 세션, tty 전경 그룹, 시간, 시작, RSS), `status`의 `Uid`, 내 것만 `cmdline` |
 | 사용자 이름 | `getpwuid`. 없으면 숫자 |
 
@@ -42,10 +42,10 @@
 
 내 프로세스를 프로세스 그룹으로 묶는다. 한 그룹이 작업 하나다.
 
-- pane의 작업: 그룹의 세션이 어떤 tmux pane 프로세스의 세션과 같고, 그 pane 프로세스 자신의 그룹이 아닌 것. pane 프로세스의 tty 전경 그룹이면 "전경"이다.
+- pane의 작업: 그룹의 세션이 어떤 tmux pane 프로세스의 세션과 같은 것. pane 프로세스의 tty 전경 그룹이면 "전경"이다. 다만 pane 자신의 그룹에 셸 하나만 있으면 프롬프트에서 기다리는 것이므로 작업이 아니다(셸이 스크립트를 돌리는 중이면 그룹에 다른 프로세스가 있고, 그때는 작업이다).
 - pane 밖의 작업: 어떤 pane에도 속하지 않는 그룹 중 CPU 0.05코어 이상, 또는 GPU 메모리 사용, 또는 RSS 1 GiB 이상인 것. labdeck 자신과 tmux 서버는 뺀다.
 
-작업마다: 대표 pid(그룹 리더, 없으면 가장 작은 pid), 대표의 시작 시각, 명령줄(200자까지), CPU(코어 단위 합), 메모리(RSS 합), GPU 메모리 합, 프로세스 수, pane(세션 이름, window id, pane id) 또는 없음, 전경 여부. 정렬은 GPU 메모리, CPU 순.
+작업마다: id(`그룹:세션`. 리더가 먼저 끝나도 바뀌지 않는다), 대표 pid(그룹 리더, 없으면 가장 작은 pid), 대표의 시작 시각, 명령줄(200자까지), CPU(코어 단위 합), 메모리(RSS 합), GPU 메모리 합, 프로세스 수, pane(세션 이름, window id, pane id) 또는 없음, 전경 여부. 정렬은 GPU 메모리, CPU 순.
 
 ## API
 
@@ -57,10 +57,10 @@
   "disks": [{"path", "total", "available"}],
   "gpus": [{"index", "name", "busy": 0..1, "memory_used", "memory_total", "temperature", "users": [{"name", "mine", "memory"}]}],
   "users": [{"name", "mine", "cpu": 코어, "memory": 바이트, "gpu_memory": 바이트}],   // CPU+GPU 큰 순 8명, 나는 항상 포함
-  "jobs": [{"pid", "started", "command", "cpu", "memory", "gpu_memory", "processes", "foreground", "pane": {"session","window","pane"} | null}] }
+  "jobs": [{"id", "pid", "started", "command", "cpu", "memory", "gpu_memory", "processes", "foreground", "pane": {"session","window","pane"} | null}] }
 ```
 
-`POST /api/machine/alive` 본문 `{"jobs":[{"pid","started"}]}` (최대 50) → `{"alive":[true,false,…]}`. pid가 있고 시작 시각이 같으면 살아 있는 것이다.
+`POST /api/machine/alive` 본문 `{"jobs":["그룹:세션", …]}` (최대 50) → `{"alive":[true,false,…]}`. 그 그룹과 세션에 속한, 끝나지 않은 프로세스가 하나라도 있으면 살아 있는 것이다.
 
 ## 화면
 
@@ -72,7 +72,7 @@
 
 ## 끝나면 알림
 
-켠 작업은 기기에 저장한다(`jobs.watch`: pid, 시작 시각, 명령, pane). 저장된 것이 있으면 앱 어디에 있든 10초마다 `alive`를 묻고, 끝난 것은 목록에서 빼면서 알림을 띄운다("끝남 · 명령"). 알림을 누르면 그 pane으로, pane이 없으면 서버 화면으로 간다. 기존 "답을 기다림" 알림과 같은 자리, 같은 모양을 쓴다.
+켠 작업은 기기에 저장한다(`jobs.watch`: id, 명령, pane). 저장된 것이 있으면 앱이 보이는 동안 어디에 있든 10초마다 `alive`를 묻고, 끝난 것은 `jobs.ended`로 옮겨 알림을 띄운다("끝남 · 명령"). 작업이 끝났다는 사실은 화면의 다른 곳에 남지 않으므로, 이 알림은 누르거나 닫을 때까지 남고 새로 고쳐도 남는다. 알림을 누르면 그 pane으로, pane이 없으면 서버 화면으로 간다. 기존 "답을 기다림" 알림과 같은 자리, 같은 모양을 쓴다.
 
 ## 안전
 
