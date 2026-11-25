@@ -16,10 +16,16 @@ meant to be one thing to open.
   frame and page are the same site; `labdeck.localhost` and its subdomains are one site, while
   `localhost` and `p<port>.localhost` are two (found by trying it: the first version used
   `p<port>.localhost` and the frame stayed signed out).
-- The relay has its own cookie (`labdeck_relay`, host-only, HttpOnly, SameSite=Lax), given for a
-  one-time ticket (60 s, bound to the port) that only a signed-in device can request. Each relayed
-  request checks that the device is still signed in and that a listed tool still listens on the
-  port (looked up at most every 5 s).
+- The pass is in the host name: `p<port>-<pass>.labdeck.localhost`. The first version kept it in
+  a cookie (`labdeck_relay`, set for a one-time ticket); in Safari on the iPad the frame stayed
+  white and a new tab answered 401, so the cookie was not kept there. A name needs nothing from
+  the browser. The pass is 32 hex characters of SHA-256 over the device's stored sign-in hash and
+  the port: the same while the device is signed in, so the tool's localStorage under that origin
+  survives restarts of labdeck, and gone with the sign-in. `POST /api/relay/open {port}` gives a
+  signed-in device the name. Each relayed request checks that the device is still signed in and
+  that a listed tool still listens on the port (looked up at most every 5 s).
+- Relayed answers get `Referrer-Policy: same-origin` unless the tool set one, so the name does not
+  leave as a Referer.
 - The tool sees `Host: localhost:<port>` and, when the browser sent one, `Origin:
   http://localhost:<port>`; cookies named `labdeck_*` are not passed on. A request whose Origin
   is not the relay name itself is refused. Answers are passed back unchanged, WebSockets joined
@@ -31,11 +37,8 @@ meant to be one thing to open.
   - A `Set-Cookie` from a tool is dropped when it has a `Domain` attribute or a name starting
     with `labdeck_`. Both cookie readers try every cookie of their name, so a planted one of the
     same name cannot lock the user out.
-  - `to` on `/__labdeck/enter` must start with one `/` and hold no control character or
-    backslash; otherwise the tool's `/` is opened.
   - A port with a leading zero is not a relay name, so a tool has one origin.
-- A relay pass ends with the device's sign-in. Looking at other devices' passes does not count
-  as use of those devices; a device has one pass per tool. A joined WebSocket is closed when its
+- Looking up whose pass a name carries does not count as use of the other devices. A joined WebSocket is closed when its
   device signs out (checked on every sign-out and once a minute).
 - A tool that does not begin its answer within 120 s gets 502.
 - Opened as `localhost` or `127.0.0.1`, the app works as before: tools at their own ports, with

@@ -72,6 +72,7 @@ layout = "layout"
 open_count = "comments.open"
 busy = "compiling"
 folder = "project_dir"             # path inside the whole answer
+config = "config_path"            # optional: the tool's config file; the server is left out when it is gone
 keep = 300                         # seconds the items are remembered; 0 asks every time
 
 [count]                            # optional: one GET per item counting open comments
