@@ -18,7 +18,7 @@ commit is in.
    `compositionend`, then clear. (Technique seen in tmux-mobile; that project has no licence,
    so the code is written here, not copied.)
 4. [x] Terminal: when the tmux window is split, show the window as tmux lays it out.
-5. [ ] Full-screen mode: hide the app's navigation.
+5. [x] Full-screen mode: hide the app's navigation.
 6. [ ] Server screen disks: only `/`, `/home` and `~/workspace`.
 7. [ ] Papers: browse `~/papers` as folders (like the file screen), with search by name.
 8. [ ] Papers: the reader shows only the first page of a PDF.
